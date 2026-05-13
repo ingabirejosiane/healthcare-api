@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Healthcare Prediction</title>
+
+    <style>
+
+        body{
+            font-family:Arial;
+            background:#f4f4f4;
+            padding:40px;
+        }
+
+        .container{
+            width:400px;
+            margin:auto;
+            background:white;
+            padding:20px;
+            border-radius:10px;
+            box-shadow:0 0 10px rgba(0,0,0,0.1);
+        }
+
+        h2{
+            text-align:center;
+        }
+
+        input{
+            width:100%;
+            padding:10px;
+            margin-top:10px;
+        }
+
+        button{
+            width:100%;
+            padding:12px;
+            margin-top:15px;
+            background:blue;
+            color:white;
+            border:none;
+            cursor:pointer;
+            font-size:16px;
+        }
+
+        #result{
+            margin-top:20px;
+            text-align:center;
+            font-size:18px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Healthcare Prediction</h2>
+
+    <input type="number" id="age" placeholder="Age">
+
+    <input type="number" id="glucose" placeholder="Glucose">
+
+    <input type="number" id="blood_pressure" placeholder="Blood Pressure">
+
+    <input type="number" id="previous_admissions" placeholder="Previous Admissions">
+
+    <input type="number" id="cholesterol" placeholder="Cholesterol">
+
+    <button onclick="predict()">
+        Predict
+    </button>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+
+async function predict(){
+
+    const data = {
+
+        age: parseInt(document.getElementById('age').value),
+
+        glucose: parseInt(document.getElementById('glucose').value),
+
+        blood_pressure: parseInt(document.getElementById('blood_pressure').value),
+
+        previous_admissions: parseInt(document.getElementById('previous_admissions').value),
+
+        cholesterol: parseInt(document.getElementById('cholesterol').value)
+    };
+
+    const response = await fetch(
+        'http://127.0.0.1:5000/predict',
+        {
+
+            method:'POST',
+
+            headers:{
+                'Content-Type':'application/json'
+            },
+
+            body:JSON.stringify(data)
+        }
+    );
+
+    const result = await response.json();
+
+    let riskLevel = result.prediction == 1
+        ? "HIGH RISK"
+        : "LOW RISK";
+
+    document.getElementById('result').innerHTML =
+
+        "<h3>Healthcare Assessment Result</h3>" +
+
+        "<b>Patient Readmission Risk:</b> " +
+        riskLevel +
+
+        "<br><br><b>AI Confidence Score:</b> " +
+        (result.probability * 100).toFixed(0) + "%" +
+
+        "<br><br><b>Prediction Status:</b> Successfully Generated";
+}
+
+</script>
+
+</body>
+</html>
